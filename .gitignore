@@ -1,0 +1,23 @@
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Python compiled bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment secrets and sensitive keys
+.env
+
+# Static files collected during deployment
+staticfiles/
+
+# System-generated files
+Thumbs.db
+.DS_Store
+
+# Editor configurations
+.vscode/
+.idea/

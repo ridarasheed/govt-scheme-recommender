@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Schemes{% endblock %}
+
+{% block content %}
+
+<div class="section-header">
+    <h2><i class="bi bi-bookmark-fill"></i> My Saved Schemes</h2>
+    <p>You have saved {{ total_saved }} scheme{{ total_saved|pluralize }}.</p>
+</div>
+
+{% if saved_schemes %}
+    <div class="row g-4">
+        {% for item in saved_schemes %}
+            <div class="col-md-6 col-lg-4">
+                <div class="scheme-card">
+                    <div class="mb-2">
+                        {% if item.scheme.level %}
+                            <span class="badge-soft-primary">{{ item.scheme.level }}</span>
+                        {% endif %}
+                        {% if item.scheme.state %}
+                            <span class="badge-soft-warning">{{ item.scheme.state }}</span>
+                        {% endif %}
+                    </div>
+
+                    <h5>{{ item.scheme.scheme_name|default:"Unnamed Scheme" }}</h5>
+
+                    {% if item.scheme.benefit_type %}
+                        <span class="badge-soft-success mb-2">
+                            <i class="bi bi-gift"></i> {{ item.scheme.benefit_type }}
+                        </span>
+                    {% endif %}
+
+                    {% if item.scheme.brief_description %}
+                        <p class="description mt-2">
+                            {{ item.scheme.brief_description|truncatechars:150 }}
+                        </p>
+                    {% endif %}
+
+                    <p class="text-muted mt-2" style="font-size:0.78rem;">
+                        <i class="bi bi-clock"></i> Saved on {{ item.saved_at|date:"d M Y" }}
+                    </p>
+
+                    <div class="mt-auto pt-2">
+                        <a href="{% url 'schemes:scheme_detail' item.scheme.slug %}" class="btn btn-outline-primary btn-sm">
+                            View Details <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-warning mt-3">
+        <i class="bi bi-bookmark"></i> You haven't saved any schemes yet. Browse schemes and click "Save Scheme" to add them here.
+    </div>
+{% endif %}
+
+{% endblock %}

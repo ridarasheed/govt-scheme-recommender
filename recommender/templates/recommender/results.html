@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}My Recommendations{% endblock %}
+
+{% block content %}
+
+<!-- HEADER -->
+<div class="section-header">
+    <h2><i class="bi bi-stars"></i> Personalized Recommendations</h2>
+    <p>AI-generated scheme suggestions based on your profile.</p>
+</div>
+
+<!-- PROFILE SUMMARY -->
+<div class="info-block" style="border-left-color: #0f9d58;">
+    <h5><i class="bi bi-person-badge"></i> Your Profile Summary</h5>
+    <div class="row mt-3">
+        <div class="col-md-4 mb-2">
+            <span class="sidebar-label">Age</span><br>
+            <span class="sidebar-value">{{ profile.age|default:"Not set" }}</span>
+        </div>
+        <div class="col-md-4 mb-2">
+            <span class="sidebar-label">Gender</span><br>
+            <span class="sidebar-value">{{ profile.gender|default:"Not set" }}</span>
+        </div>
+        <div class="col-md-4 mb-2">
+            <span class="sidebar-label">State</span><br>
+            <span class="sidebar-value">{{ profile.state|default:"Not set" }}</span>
+        </div>
+        <div class="col-md-4 mb-2">
+            <span class="sidebar-label">Caste</span><br>
+            <span class="sidebar-value">{{ profile.caste|default:"Not set" }}</span>
+        </div>
+        <div class="col-md-4 mb-2">
+            <span class="sidebar-label">Income</span><br>
+            <span class="sidebar-value">{{ profile.annual_income|default:"Not set" }}</span>
+        </div>
+        <div class="col-md-4 mb-2">
+            <span class="sidebar-label">Occupation</span><br>
+            <span class="sidebar-value">{{ profile.occupation|default:"Not set" }}</span>
+        </div>
+    </div>
+    <a href="{% url 'users:profile' %}" class="btn btn-outline-primary btn-sm mt-2">
+        <i class="bi bi-pencil"></i> Edit Profile
+    </a>
+</div>
+
+<!-- RECOMMENDATIONS -->
+{% if recommendations %}
+    <div class="row g-4">
+        {% for item in recommendations %}
+            <div class="col-md-6 col-lg-4">
+                <div class="rec-card">
+
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="rec-score">
+                            <i class="bi bi-bullseye"></i> {{ item.score }}% Match
+                        </span>
+                        {% if item.scheme.level %}
+                            <span class="badge-soft-primary">{{ item.scheme.level }}</span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="fw-semibold mt-2">{{ item.scheme.scheme_name }}</h5>
+
+                    {% if item.scheme.short_title %}
+                        <p class="text-muted" style="font-size:0.82rem;">{{ item.scheme.short_title }}</p>
+                    {% endif %}
+
+                    {% if item.scheme.state %}
+                        <p class="mb-1" style="font-size:0.88rem;">
+                            <i class="bi bi-geo-alt text-muted"></i> {{ item.scheme.state }}
+                        </p>
+                    {% endif %}
+
+                    {% if item.scheme.benefit_type %}
+                        <p class="mb-2" style="font-size:0.88rem;">
+                            <i class="bi bi-gift text-muted"></i> {{ item.scheme.benefit_type }}
+                        </p>
+                    {% endif %}
+
+                    {% if item.scheme.brief_description %}
+                        <p class="description">
+                            {{ item.scheme.brief_description|truncatechars:130 }}
+                        </p>
+                    {% endif %}
+
+                    {% if item.reasons %}
+                        <div class="mb-3">
+                            <small class="fw-semibold text-muted">Why recommended:</small><br>
+                            {% for reason in item.reasons %}
+                                <span class="rec-reason">{{ reason }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-auto">
+                        <a href="{% url 'schemes:scheme_detail' item.scheme.slug %}" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-eye"></i> View Full Details
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-warning mt-4">
+        <i class="bi bi-exclamation-triangle"></i>
+        No recommendations found. Please update your profile with more details.
+    </div>
+{% endif %}
+
+{% endblock %}

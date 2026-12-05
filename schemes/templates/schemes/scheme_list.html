@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}All Government Schemes{% endblock %}
+
+{% block content %}
+
+<!-- HEADER -->
+<div class="section-header">
+    <h2><i class="bi bi-collection"></i> Government Scheme Directory</h2>
+    <p>Browse, search, and filter {{ total_count }} government schemes.</p>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-card">
+    <form method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-search"></i> Search
+                </label>
+                <input type="text" name="q" class="form-control"
+                       placeholder="Scheme name, category, eligibility..."
+                       value="{{ query }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-geo-alt"></i> State
+                </label>
+                <select name="state" class="form-select">
+                    <option value="">All States</option>
+                    {% for s in states %}
+                        <option value="{{ s }}" {% if selected_state == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-layers"></i> Level
+                </label>
+                <select name="level" class="form-select">
+                    <option value="">All Levels</option>
+                    {% for l in levels %}
+                        <option value="{{ l }}" {% if selected_level == l %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-gift"></i> Benefit
+                </label>
+                <select name="benefit_type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for b in benefit_types %}
+                        <option value="{{ b }}" {% if selected_benefit_type == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTS COUNT -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Showing {{ total_count }} schemes</p>
+</div>
+
+<!-- SCHEME CARDS -->
+<div class="row g-4">
+    {% for scheme in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="scheme-card">
+                <div class="mb-2">
+                    {% if scheme.level %}
+                        <span class="badge-soft-primary">{{ scheme.level }}</span>
+                    {% endif %}
+                    {% if scheme.state %}
+                        <span class="badge-soft-warning">{{ scheme.state }}</span>
+                    {% endif %}
+                </div>
+
+                <h5>{{ scheme.scheme_name|default:"Unnamed Scheme" }}</h5>
+
+                {% if scheme.short_title %}
+                    <p class="text-muted" style="font-size:0.82rem;">{{ scheme.short_title }}</p>
+                {% endif %}
+
+                {% if scheme.benefit_type %}
+                    <span class="badge-soft-success mb-2">
+                        <i class="bi bi-gift"></i> {{ scheme.benefit_type }}
+                    </span>
+                {% endif %}
+
+                {% if scheme.brief_description %}
+                    <p class="description mt-2">
+                        {{ scheme.brief_description|truncatechars:160 }}
+                    </p>
+                {% elif scheme.benefits %}
+                    <p class="description mt-2">
+                        {{ scheme.benefits|truncatechars:160 }}
+                    </p>
+                {% endif %}
+
+                <div class="mt-auto pt-3">
+                    <a href="{% url 'schemes:scheme_detail' scheme.slug %}" class="btn btn-outline-primary btn-sm">
+                        View Details <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No schemes found for the selected filters.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- PAGINATION -->
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center flex-wrap">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&state={{ selected_state }}&level={{ selected_level }}&benefit_type={{ selected_benefit_type }}&page=1">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&state={{ selected_state }}&level={{ selected_level }}&benefit_type={{ selected_benefit_type }}&page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&state={{ selected_state }}&level={{ selected_level }}&benefit_type={{ selected_benefit_type }}&page={{ page_obj.next_page_number }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&state={{ selected_state }}&level={{ selected_level }}&benefit_type={{ selected_benefit_type }}&page={{ page_obj.paginator.num_pages }}">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

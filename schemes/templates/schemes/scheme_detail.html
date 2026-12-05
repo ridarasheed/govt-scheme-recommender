@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ scheme.scheme_name }}{% endblock %}
+
+{% block content %}
+
+<!-- BACK BUTTON -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{% url 'schemes:scheme_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to All Schemes
+    </a>
+
+    {% if user.is_authenticated %}
+        <button id="save-btn"
+                class="btn btn-sm {% if is_saved %}btn-primary{% else %}btn-outline-primary{% endif %}"
+                onclick="toggleSave('{{ scheme.slug }}')"
+                style="min-width: 140px;">
+            <i class="bi {% if is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}" id="save-icon"></i>
+            <span id="save-text">{% if is_saved %}Saved{% else %}Save Scheme{% endif %}</span>
+        </button>
+    {% endif %}
+</div>
+
+<!-- SCHEME TITLE -->
+<div class="section-header">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        {% if scheme.level %}
+            <span class="badge-soft-primary">{{ scheme.level }}</span>
+        {% endif %}
+        {% if scheme.state %}
+            <span class="badge-soft-warning">{{ scheme.state }}</span>
+        {% endif %}
+        {% if scheme.benefit_type %}
+            <span class="badge-soft-success">{{ scheme.benefit_type }}</span>
+        {% endif %}
+    </div>
+    <h2>{{ scheme.scheme_name }}</h2>
+    {% if scheme.short_title %}
+        <p>{{ scheme.short_title }}</p>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-lg-8">
+
+        {% if scheme.brief_description %}
+        <div class="info-block">
+            <h5><i class="bi bi-info-circle"></i> Brief Description</h5>
+            <p>{{ scheme.brief_description }}</p>
+        </div>
+        {% endif %}
+
+        {% if scheme.detailed_description %}
+        <div class="info-block">
+            <h5><i class="bi bi-file-text"></i> Detailed Description</h5>
+            <p>{{ scheme.detailed_description }}</p>
+        </div>
+        {% endif %}
+
+        {% if benefits_list %}
+        <div class="info-block" style="border-left-color: #0f9d58;">
+            <h5><i class="bi bi-gift"></i> Benefits</h5>
+            <ul>
+                {% for item in benefits_list %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if eligibility_list %}
+        <div class="info-block" style="border-left-color: #f9a825;">
+            <h5><i class="bi bi-person-check"></i> Eligibility Criteria</h5>
+            <ol>
+                {% for item in eligibility_list %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% endif %}
+
+        {% if exclusions_list %}
+        <div class="info-block" style="border-left-color: #ea4335;">
+            <h5><i class="bi bi-x-circle"></i> Exclusions</h5>
+            <ul>
+                {% for item in exclusions_list %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if application_list %}
+        <div class="info-block" style="border-left-color: #4285f4;">
+            <h5><i class="bi bi-clipboard-check"></i> How to Apply</h5>
+            <ul>
+                {% for item in application_list %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if documents_list %}
+        <div class="info-block" style="border-left-color: #ab47bc;">
+            <h5><i class="bi bi-folder2-open"></i> Documents Required</h5>
+            <ul>
+                {% for item in documents_list %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if references_list %}
+        <div class="info-block" style="border-left-color: #00bcd4;">
+            <h5><i class="bi bi-link-45deg"></i> References</h5>
+            <ul style="word-break: break-all; overflow-wrap: break-word;">
+                {% for item in references_list %}
+                    <li style="word-break: break-all;">
+                        {% if "http" in item %}
+                            <a href="{{ item }}" target="_blank" style="word-break: break-all;">
+                                {{ item }}
+                            </a>
+                        {% else %}
+                            {{ item }}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- RIGHT COLUMN: SIDEBAR -->
+    <div class="col-lg-4">
+        <div class="sidebar-card">
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-card-list"></i> Scheme Information
+            </h5>
+
+            {% if scheme.level %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Level</div>
+                <div class="sidebar-value">{{ scheme.level }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.state %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">State</div>
+                <div class="sidebar-value">{{ scheme.state }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.ministry %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Ministry</div>
+                <div class="sidebar-value">{{ scheme.ministry }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.department %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Department</div>
+                <div class="sidebar-value">{{ scheme.department }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.beneficiary_type %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Beneficiary Type</div>
+                <div class="sidebar-value">{{ scheme.beneficiary_type }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.target_beneficiaries %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Target Beneficiaries</div>
+                <div class="sidebar-value" style="word-break: break-word;">
+                    {{ scheme.target_beneficiaries }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if scheme.benefit_type %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Benefit Type</div>
+                <div class="sidebar-value">{{ scheme.benefit_type }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.categories %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Categories</div>
+                <div class="sidebar-value" style="word-break: break-word;">
+                    {{ scheme.categories }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if scheme.sub_categories %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Sub Categories</div>
+                <div class="sidebar-value" style="word-break: break-word;">
+                    {{ scheme.sub_categories }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if scheme.tags %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Tags</div>
+                <div class="sidebar-value" style="word-break: break-word;">
+                    {{ scheme.tags }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if scheme.application_mode %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Application Mode</div>
+                <div class="sidebar-value">{{ scheme.application_mode }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.scheme_open_date %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Open Date</div>
+                <div class="sidebar-value">{{ scheme.scheme_open_date }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.scheme_close_date %}
+            <div class="sidebar-item">
+                <div class="sidebar-label">Close Date</div>
+                <div class="sidebar-value">{{ scheme.scheme_close_date }}</div>
+            </div>
+            {% endif %}
+
+            {% if scheme.source_url %}
+            <div class="mt-3">
+                <a href="{{ scheme.source_url }}" target="_blank" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-up-right"></i> Visit Official Source
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+<script>
+    function toggleSave(slug) {
+        fetch(`/scheme/${slug}/save/`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            const btn = document.getElementById('save-btn');
+            const icon = document.getElementById('save-icon');
+            const text = document.getElementById('save-text');
+
+            if (data.status === 'saved') {
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-primary');
+                icon.classList.remove('bi-bookmark');
+                icon.classList.add('bi-bookmark-fill');
+                text.textContent = 'Saved';
+            } else {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+                icon.classList.remove('bi-bookmark-fill');
+                icon.classList.add('bi-bookmark');
+                text.textContent = 'Save Scheme';
+            }
+        });
+    }
+</script>
+{% endblock %}

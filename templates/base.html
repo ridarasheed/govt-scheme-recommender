@@ -1,0 +1,628 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Scheme Recommender{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f5f6fa;
+            color: #2d3436;
+            top: 0px !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container.py-4 {
+            flex: 1;
+        }
+
+        /* ─── NAVBAR ─── */
+        .navbar {
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            padding: 12px 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* ─── LANGUAGE DROPDOWN ─── */
+        .language-select {
+            background: transparent;
+            border: 1.5px solid rgba(255,255,255,0.5);
+            color: rgba(255,255,255,0.85);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            min-width: 100px;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            padding-right: 22px;
+        }
+
+        .language-select:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: white;
+            color: white;
+        }
+
+        .language-select:focus {
+            border-color: rgba(255,255,255,0.6);
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.12);
+            color: white;
+        }
+
+        .language-select option {
+            color: #2d3436;
+            background: white;
+            font-size: 0.82rem;
+        }
+
+        /* ─── CARDS ─── */
+        .clean-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: 0.2s;
+        }
+
+        .clean-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ─── SECTION HEADERS ─── */
+        .section-header {
+            background: white;
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid #2d6a4f;
+        }
+
+        .section-header h2 {
+            font-weight: 700;
+            color: #1b4332;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            color: #636e72;
+            margin-bottom: 0;
+        }
+
+        /* ─── INFO BLOCKS ─── */
+        .info-block {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 4px solid #2d6a4f;
+        }
+
+        .info-block h5 {
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 14px;
+            font-size: 1.05rem;
+        }
+
+        .info-block p,
+        .info-block li {
+            color: #4a4a4a;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .info-block ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .info-block ul li {
+            margin-bottom: 6px;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-top: 3px solid #2d6a4f;
+        }
+
+        .sidebar-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .sidebar-item:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-value {
+            font-size: 0.95rem;
+            color: #2d3436;
+            font-weight: 500;
+        }
+
+        /* ─── BADGES ─── */
+        .badge-soft-primary {
+            background: #e8f5e9;
+            color: #1b4332;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .badge-soft-success {
+            background: #e0f2f1;
+            color: #00695c;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .badge-soft-warning {
+            background: #fff8e1;
+            color: #e65100;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* ─── SCHEME CARD ─── */
+        .scheme-card {
+            background: white;
+            border: none;
+            border-radius: 14px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            border-top: 3px solid transparent;
+            border-image: linear-gradient(135deg, #2d6a4f, #00897b) 1;
+        }
+
+        .scheme-card:hover {
+            box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+        .scheme-card h5 {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1b4332;
+            margin-bottom: 10px;
+        }
+
+        .scheme-card .description {
+            color: #636e72;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        /* ─── BUTTONS ─── */
+        .btn-primary {
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 24px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #143728, #245a42);
+        }
+
+        .btn-outline-primary {
+            border: 2px solid #2d6a4f;
+            color: #2d6a4f;
+            border-radius: 10px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+
+        .btn-outline-primary:hover {
+            background: #2d6a4f;
+            color: white;
+            border-color: #2d6a4f;
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid #b2bec3;
+            color: #636e72;
+            border-radius: 10px;
+        }
+
+        .btn-outline-secondary:hover {
+            background: #636e72;
+            color: white;
+        }
+
+        /* ─── FILTER CARD ─── */
+        .filter-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        /* ─── FORM ELEMENTS ─── */
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 10px 14px;
+            border: 1.5px solid #dfe6e9;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.12);
+        }
+
+        /* ─── RECOMMENDATION CARD ─── */
+        .rec-card {
+            background: white;
+            border: none;
+            border-radius: 14px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            border-top: 3px solid transparent;
+            border-image: linear-gradient(135deg, #2d6a4f, #00897b) 1;
+        }
+
+        .rec-card:hover {
+            box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+        .rec-score {
+            display: inline-block;
+            background: linear-gradient(135deg, #00695c, #00897b);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .rec-reason {
+            display: inline-block;
+            background: #fff8e1;
+            color: #e65100;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            margin: 3px 4px 3px 0;
+        }
+
+        /* ─── PAGINATION ─── */
+        .page-link {
+            border-radius: 8px;
+            margin: 0 3px;
+            border: none;
+            color: #2d6a4f;
+        }
+
+        .page-item.active .page-link {
+            background: #2d6a4f;
+            border: none;
+        }
+
+        /* ─── ALERTS ─── */
+        .alert-success {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            color: #1b4332;
+            border-radius: 12px;
+        }
+
+        .alert-warning {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            color: #e65100;
+            border-radius: 12px;
+        }
+
+        /* ─── FOOTER ─── */
+        .footer {
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            padding: 20px 0;
+            margin-top: 40px;
+            text-align: center;
+            color: #a5d6a7;
+            font-size: 0.85rem;
+        }
+
+        /* ─── ICON CIRCLE ─── */
+        .icon-circle {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .icon-circle i {
+            font-size: 28px;
+            color: white;
+        }
+
+        /* ─── PROFILE PAGE ─── */
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .profile-card .form-select,
+        .profile-card .form-control {
+            border-radius: 10px;
+            padding: 10px 14px;
+            border: 1.5px solid #dfe6e9;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .profile-card .form-select:focus,
+        .profile-card .form-control:focus {
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.12);
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #1b4332;
+            margin-bottom: 16px;
+            font-size: 1.05rem;
+        }
+
+        .check-card {
+            padding: 14px 16px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 100%;
+        }
+
+        .check-card input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin: 0;
+            accent-color: #2d6a4f;
+        }
+
+        .check-card label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        /* ─── HIDE GOOGLE UI ─── */
+        .goog-te-banner-frame,
+        .goog-logo-link,
+        .VIpgJd-ZVi9od-ORHb-OEVmcd,
+        #goog-gt-tt,
+        .goog-te-balloon-frame,
+        .goog-te-gadget span {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'schemes:scheme_list' %}">
+            <i class="bi bi-shield-check"></i> Scheme Recommender
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'schemes:scheme_list' %}">
+                        <i class="bi bi-grid"></i> All Schemes
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:profile' %}">
+                            <i class="bi bi-person"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'recommender:recommend' %}">
+                            <i class="bi bi-stars"></i> Recommendations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'schemes:saved_schemes' %}">
+                            <i class="bi bi-bookmark"></i> Saved
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:logout' %}">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:login' %}">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:register' %}">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- LANGUAGE DROPDOWN -->
+                <li class="nav-item ms-2 d-flex align-items-center">
+                    <select class="language-select" onchange="translateLanguage(this.value)">
+                        <option value="" disabled selected>🌐 Language</option>
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="ta">Tamil</option>
+                        <option value="te">Telugu</option>
+                        <option value="ml">Malayalam</option>
+                        <option value="kn">Kannada</option>
+                        <option value="bn">Bengali</option>
+                        <option value="mr">Marathi</option>
+                        <option value="gu">Gujarati</option>
+                        <option value="pa">Punjabi</option>
+                        <option value="ur">Urdu</option>
+                        <option value="or">Odia</option>
+                        <option value="as">Assamese</option>
+                    </select>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- CONTENT -->
+<div class="container py-4">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    <div class="container">
+        <p class="mb-0">
+            <i class="bi bi-shield-check"></i>
+            AI Government Scheme Recommendation System &copy; 2026 | Scheme data sourced from myscheme.gov.in
+        </p>
+    </div>
+</div>
+
+<!-- Hidden Google Translate -->
+<div id="google_translate_element" style="display:none;"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Google Translate Script -->
+<script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+            {
+                pageLanguage: 'en',
+                includedLanguages: 'en,hi,ta,te,ml,kn,bn,mr,gu,pa,ur,or,as',
+                autoDisplay: false
+            },
+            'google_translate_element'
+        );
+    }
+
+    function translateLanguage(lang) {
+        if (!lang) return;
+
+        function applyTranslate() {
+            const googleSelect = document.querySelector('.goog-te-combo');
+            if (googleSelect) {
+                googleSelect.value = lang;
+                googleSelect.dispatchEvent(new Event('change'));
+            } else {
+                setTimeout(applyTranslate, 500);
+            }
+        }
+
+        applyTranslate();
+    }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>
