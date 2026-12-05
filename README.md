@@ -1,5 +1,11 @@
 # 🏛️ Government Scheme Recommendation System
 
+[![Live Demo](https://img.shields.io/badge/Demo-Live_Website-2d6a4f?style=for-the-badge&logo=render&logoColor=white)](https://govt-scheme-recommender.onrender.com)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Django 6](https://img.shields.io/badge/Django-6.0-092e20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+
+> 🌐 **Live Application:** [https://govt-scheme-recommender.onrender.com](https://govt-scheme-recommender.onrender.com)
+
 A full-stack, data-driven web platform designed to bridge the awareness gap in citizen welfare delivery. The system evaluates citizen demographic, social, and economic attributes against a dataset of **4,670+ real Indian government schemes** (sourced from *myScheme.gov.in*) and generates ranked, personalized scheme recommendations using a hybrid AI matching engine.
 
 ---
